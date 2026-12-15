@@ -84,3 +84,23 @@
     (should (string= "{\"key\":\"testkey\"}\n" (org-babel-execute-src-block))))
   (ob-jq-test/test-src-block execution-with-cmd-line-and-var
     (should (string= "testkey\n" (org-babel-execute-src-block)))))
+
+(ert-deftest ob-jq-test/execution-with-shell-variable ()
+  "Test that shell variables in values are not expanded."
+  (ob-jq-test/test-src-block execution-with-shell-variable
+    (should (string= "{\"GO\":\"$HOME\"}\n" (org-babel-execute-src-block)))))
+
+(ert-deftest ob-jq-test/args-shell-escaping ()
+  "Test that variable names and values survive shell argument passing."
+  (dolist (name '("foo" "foo bar" "foo;printf injected"))
+    (dolist (value '("$HOME" "$(printf injected)" "`printf injected`"
+                     "single' and \"double\" quotes" "back\\slash"
+                     "line\nbreak" "semi;colon & pipe | *" "" 42))
+      (let* ((params `((:var . (,(intern name) . ,value))
+                       (:cmd-line . "-n")
+                       (:result-params . ("output"))))
+             (json-object-type 'alist)
+             (json-key-type 'string))
+        (should (equal (list (cons name (format "%s" value)))
+                       (json-read-from-string
+                        (org-babel-execute:jq "$ARGS.named" params))))))))
