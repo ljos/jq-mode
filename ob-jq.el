@@ -78,7 +78,9 @@ First line specifies the keys."
     (and vars
          (mapconcat
           (lambda (var)
-            (format "--arg %s %S" (car var) (cdr var)))
+            (format "--arg %s %s"
+                    (shell-quote-argument (format "%s" (car var)))
+                    (shell-quote-argument (format "%s" (cdr var)))))
           vars
           " "))))
 

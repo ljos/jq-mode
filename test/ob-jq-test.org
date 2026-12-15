@@ -36,3 +36,8 @@
 
   #+RESULTS: execution-with-cmd-line-and-var
   : testkey
+
+  #+NAME: execution-with-shell-variable
+  #+BEGIN_SRC jq :cmd-line "-n" :var foo="$HOME" :compact yes
+  { "GO": $foo }
+  #+END_SRC
